@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار لغة C – Tutorial 7</title>
+<meta name="claude:search" content="Arabic quiz app for practicing C output questions from Tutorial 7. Shows a short code snippet and four choices, then grades and explains. Covers strings, file handling, malloc, calloc, realloc, scope, call by value and reference, and recursion. Looks like a graph-paper exam sheet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f7;--grid:#d6dfeb;--ink:#14213d;--mut:#5b6b85;--card:#fff;--code:#f3f6fb;--ok:#0f7b4a;--okbg:#dff5e9;--bad:#b3261e;--badbg:#fde4e1;--hl:#ffd84d;--line:#c3cfe0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--grid:#1a2438;--ink:#e8edf7;--mut:#93a1bb;--card:#18223a;--code:#0f1626;--ok:#5fd39a;--okbg:#12362a;--bad:#ff8a80;--badbg:#3d1c1a;--hl:#ffd84d;--line:#2c3a58}}
+:root[data-theme="dark"]{--bg:#0f1626;--grid:#1a2438;--ink:#e8edf7;--mut:#93a1bb;--card:#18223a;--code:#0f1626;--ok:#5fd39a;--okbg:#12362a;--bad:#ff8a80;--badbg:#3d1c1a;--hl:#ffd84d;--line:#2c3a58}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.7;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:8px 0 4px}
+.sub{color:var(--mut);margin:0 0 16px}
+.bar{display:flex;gap:6px;margin:12px 0 18px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:12px;cursor:pointer;color:var(--ink);padding:0}
+.dot.cur{border-color:var(--ink);background:var(--hl);color:#14213d;font-weight:700}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:18px;box-shadow:5px 5px 0 var(--ink)}
+.tag{display:inline-block;background:var(--hl);color:#14213d;font-weight:700;padding:0 10px;border-radius:3px;font-size:14px}
+pre{direction:ltr;text-align:left;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;font:14px/1.55 "JetBrains Mono",monospace;margin:12px 0}
+textarea{width:100%;direction:ltr;text-align:left;min-height:90px;font:15px "JetBrains Mono",monospace;padding:10px;border:2px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);resize:vertical}
+textarea:focus,button:focus-visible{outline:3px solid var(--hl);outline-offset:1px}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{white-space:pre-wrap;direction:ltr;text-align:left;font:15px "JetBrains Mono",monospace;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.opt.sel{border-color:var(--ink);background:var(--hl);color:#14213d}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.btn{font:600 16px "IBM Plex Sans Arabic",sans-serif;padding:10px 20px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:4px;cursor:pointer;margin-top:8px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.res{margin-top:14px;padding:12px;border-radius:4px;border:2px solid}
+.res.ok{background:var(--okbg);border-color:var(--ok)}
+.res.no{background:var(--badbg);border-color:var(--bad)}
+.res b{display:block;margin-bottom:4px}
+.res pre{margin:6px 0}
+.big{font-size:56px;font-weight:700;margin:0}
+.hide{display:none}
+.tools{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="tools"><h1>Tutorial 7</h1><button class="btn ghost" id="theme" style="margin:0;padding:4px 12px">وضع</button></div>
+  <p class="sub">اكتب الـ output أو اختار الإجابة، وبعدها اضغط «صحّح».</p>
+  <div class="bar" id="bar"></div>
+  <div id="view"></div>
+</main>
+<script>
+const S=["Text Segment","Initialized Data Segment","BSS Segment","Heap","Stack","No longer allocated after free()"];
+const D={"10\n20\n30":["10\n30\n20","20\n30\n40","30\n20\n10"],"5 0 15 0":["5 15 0 0","5 5 15 15","0 0 15 0"],"2\n4\n8":["2\n4\n6","4\n6\n8","2\n6\n8"],"x = 15\n*p = 15":["x = 10\n*p = 15","x = 15\n*p = 10","x = 10\n*p = 10"],"40\n20":["30\n20","40\n10","60\n20"],"H\ne":["H\nH","H\nl","e\nl"],"30\n70":["30\n30","30\n50","30\n60"],"10 5 3\n2\n10 5 3\n3":["10 5 3\n2\n10 5 3\n2","10 5 3\n1\n10 5 3\n2","10 5 3\n2\n10 5 4\n3"],"6 5 4 3 2":["2 3 4 5 6","6 5 4 3 2 0","1 2 3 4 5"],"10 40 30":["10 20 30","10 30 40","40 40 30"]};
+const out=(code,ans,why)=>{const o=[ans,...D[ans]].map((v,i)=>({v,i})).sort(()=>Math.random()-.5);return{t:"mcq",s:"ما هو الـ output؟",q:"What is the output?",code,o:o.map(x=>x.v),a:o.findIndex(x=>x.i===0),why}};
+const mc=(q,o,a,code)=>({t:"mcq",s:"اختيار من متعدد",q,o,a:"ABCD".indexOf(a),code});
+const tf=(q,a)=>({t:"mcq",s:"صح أو غلط",q,o:["True","False"],a:a?0:1});
+const op=(code,ans)=>({t:"open",s:"اكتشف الأخطاء",code,ans});
+const R=String.raw;
+const CA=R`#include <stdio.h>
+#include <stdlib.h>
+int globalA = 10;  // (1)
+int globalB;       // (2)
+static int count = 5;  // (3)
+static int total;      // (4)
+int main()
+{
+    int localA = 20;   // (5)
+    int *ptr;          // (6)
+    ptr = (int *)malloc(3 * sizeof(int)); // (7)
+    ptr[0] = 100;      // (8)
+    free(ptr);         // (9)
+    ptr = NULL;        // (10)
+    return 0;}`;
+const CB=R`int a = 10;
+int b;
+static int c = 20;
+static int d;
+int main()
+{
+    int x = 5;
+    int *p;
+    p = (int *)malloc(3 * sizeof(int));
+    p[0] = 100;
+    free(p);
+    p = NULL;
+    return 0;
+}`;
+const mt=(code,lab,a,opts)=>({t:"mcq",s:"وصّل بمكان الذاكرة",q:lab+" : where is it stored?",o:opts,a,code});
+const SB=["Text Segment","Init. Data","BSS","Heap","Stack"];
+const oc=(code,ans,w,why)=>{const o=[ans,...w].map((v,i)=>({v,i})).sort(()=>Math.random()-.5);return{t:"mcq",s:"Tutorial 7 · ما هو الـ output؟",q:"What is the output?",code,o:o.map(x=>x.v),a:o.findIndex(x=>x.i===0),why}};
+const Q=[
+oc(R`char str[] = "Computer";
+str[0] = 'c';
+printf("%s %d", str, (int)strlen(str));`,"computer 8",["Computer 8","computer 9","computer 7"],"الحرف الأول اتغير لـ c والطول فضل 8."),
+oc(R`char str[20] = "Good";
+strcat(str, " Day");
+printf("%s", str);`,"Good Day",["Good","GoodDay","Day"],"strcat بتضيف \" Day\" في آخر \"Good\"."),
+oc(R`char a[] = "apple", b[] = "apply";
+printf("%d", strcmp(a, b) < 0);`,"1",["0","-1","apple"],"'e' أصغر من 'y' فالمقارنة صح وبتطبع 1."),
+oc(R`FILE *fp = fopen("data.txt", "w");
+fprintf(fp, "C Programming");
+fclose(fp);
+printf("File saved");`,"File saved",["C Programming","File saved C Programming","(مفيش حاجة بتتطبع)"],"fprintf بتكتب في الملف، والـ printf هي اللي بتطبع على الشاشة."),
+oc(R`// data.txt contains ABC
+printf("%c ", fgetc(fp));
+printf("%c", fgetc(fp));`,"A B",["A A","AB","B A"],"أول fgetc بتقرا A وبعدها مسافة، والتانية بتقرا B."),
+oc(R`fprintf(fp, "%d %d", 12, 8);
+// reopen for read
+fscanf(fp, "%d %d", &a, &b);
+printf("%d", a + b);`,"20",["12 8","128","4"],"بيقرا 12 و 8 ويطبع مجموعهم 20."),
+oc(R`int *p = malloc(3 * sizeof(int));
+p[0]=4; p[1]=6; p[2]=10;
+printf("%d", p[0] + p[2]);`,"14",["10","16","20"],"p[0] + p[2] = 4 + 10 = 14."),
+oc(R`int *p = calloc(4, sizeof(int));
+p[1] = 7;
+printf("%d %d", p[0], p[1]);`,"0 7",["7 7","7 0","0 0"],"calloc بتصفّر الذاكرة فـ p[0] = 0 و p[1] = 7."),
+oc(R`p[0]=10; p[1]=20;
+p = realloc(p, 3 * sizeof(int));
+p[2]=30;
+printf("%d %d %d", p[0], p[1], p[2]);`,"10 20 30",["10 20 0","0 0 30","30 20 10"],"realloc بتحافظ على 10 و 20 وتضيف مكان لـ 30."),
+oc(R`int x = 10; // global
+void show() { int x = 5; printf("%d ", x); }
+int main() { show(); printf("%d", x); }`,"5 10",["5 5","10 5","10 10"],"show بتطبع الـ x المحلي (5)، و main بتطبع الـ global (10)."),
+oc(R`void count() { static int n = 1; n++; printf("%d ", n); }
+// called 3 times in main()`,"2 3 4",["1 2 3","2 2 2","1 1 1"],"المتغير static بيحتفظ بقيمته بين الاستدعاءات."),
+oc(R`int square(int n) { return n * n; }
+printf("%d", square(5) - square(2));`,"21",["23","27","7"],"25 - 4 = 21."),
+oc(R`void change(int x) { x = 20; }
+int a = 7; change(a); printf("%d", a);`,"7",["20","27","13"],"Call by value: الدالة بتغير نسخة بس، فـ a فضل 7."),
+oc(R`void change(int x) { x = 50; }
+int a = 10; change(a); printf("%d", a);`,"10",["50","60","0"],"Call by value بتمرر نسخة من a، فـ a فضل 10."),
+oc(R`void change(int *x) { *x = 50; }
+int a = 10; change(&a); printf("%d", a);`,"50",["10","60","0"],"المؤشر بيشاور على a، فـ *x = 50 بتغير a نفسه."),
+oc(R`void update(int a, int b) { a+=5; b+=10; }
+int x=2, y=3; update(x, y); printf("%d %d", x, y);`,"2 3",["7 13","7 3","2 13"],"التعديل على نسخ محلية بس، فـ x و y ما اتغيروش."),
+oc(R`void update(int *a, int *b) { *a+=5; *b+=10; }
+int x=2, y=3; update(&x, &y); printf("%d %d", x, y);`,"7 13",["2 3","7 3","5 10"],"المؤشرات بتعدل x و y نفسهم: 2+5=7 و 3+10=13."),
+oc(R`void swap(int *a, int *b) { int t=*a; *a=*b; *b=t; }
+int x=4, y=9; swap(&x, &y); printf("%d %d", x, y);`,"9 4",["4 9","9 9","4 4"],"swap بتبدّل قيمتين x و y."),
+oc(R`int sum(int n) { return n==0 ? 0 : n + sum(n-1); }
+printf("%d", sum(4));`,"10",["4","6","0"],"4 + 3 + 2 + 1 + 0 = 10."),
+oc(R`void print(int n) { if(n==0) return; printf("%d ", n); print(n-1); }
+print(3);`,"3 2 1",["1 2 3","3 2 1 0","3 3 3"],"بتطبع n قبل الاستدعاء الذاتي: 3 ثم 2 ثم 1."),
+oc(R`int fact(int n) { return n<=1 ? 1 : n * fact(n-1); }
+printf("%d", fact(5));`,"120",["24","720","60"],"5! = 5 × 4 × 3 × 2 × 1 = 120.")
+];
+Q.forEach(q=>{if(q.t==="mcq"&&!q.why)q.why="الإجابة الصحيحة: "+q.o[q.a]});
+const st=Q.map(()=>({done:false,ok:false,v:"",shown:false}));let cur=0;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const norm=s=>s.split(/\r?\n/).map(l=>l.trim().replace(/\s+/g," ")).filter(Boolean).join("\n");
+function bar(){$("bar").innerHTML=Q.map((_,i)=>`<button class="dot ${i===cur?"cur":""} ${st[i].done?(st[i].ok?"ok":"no"):""}" onclick="go(${i})" aria-label="سؤال ${i+1}">${i+1}</button>`).join("")}
+function go(i){cur=i;render();window.scrollTo(0,0)}
+function render(){
+  bar();
+  if(cur>=Q.length)return summary();
+  const q=Q[cur],s=st[cur];let h=`<div class="card"><span class="tag">${q.s}</span> <span class="sub">${cur+1} / ${Q.length}</span>`;
+  if(q.code)h+=`<pre>${esc(q.code)}</pre>`;
+  if(q.t==="out"){
+    h+=`<textarea id="in" placeholder="اكتب الناتج هنا، كل سطر في سطر" ${s.done?"disabled":""}>${esc(s.v)}</textarea>`;
+  }else if(q.t==="open"){
+    h+=`<textarea id="in" placeholder="اكتب الأخطاء اللي لقيتها" ${s.shown?"disabled":""}>${esc(s.v)}</textarea>`;
+  }else{
+    h+=`<p dir="auto" style="font-weight:600;margin:12px 0 4px">${esc(q.q)}</p><div class="opts">`+q.o.map((o,i)=>{let c="opt";if(s.done){if(i===q.a)c+=" right";else if(i===+s.v)c+=" wrong"}else if(s.v!==""&&i===+s.v)c+=" sel";return `<button class="${c}" onclick="pick(${i})" ${s.done?"disabled":""}>${esc(o)}</button>`}).join("")+`</div>`;
+  }
+  if(q.t==="open"&&s.shown)h+=`<div class="res ${s.done?(s.ok?"ok":"no"):"ok"}"><b>الإجابة النموذجية</b><pre dir="auto" style="white-space:pre-wrap">${esc(q.ans)}</pre></div>`;
+  if(s.done&&q.t!=="open"){
+    h+=`<div class="res ${s.ok?"ok":"no"}"><b>${s.ok?"صح ✅":"غلط ❌"}</b>`;
+    if(q.t==="out")h+=`الناتج الصحيح:<pre>${esc(q.ans)}</pre>${q.why}`;else h+=esc(q.why);
+    h+=`</div>`;
+  }
+  h+=`<div class="row">`;
+  if(q.t==="open"&&!s.shown)h+=`<button class="btn" onclick="reveal()">اعرض الإجابة</button>`;
+  else if(q.t==="open"&&!s.done)h+=`<button class="btn" onclick="self(true)">جاوبت صح ✅</button><button class="btn ghost" onclick="self(false)">فاتني حاجة ❌</button>`;
+  else if(!s.done)h+=`<button class="btn" onclick="check()">صحّح</button>`;
+  else h+=`<button class="btn" onclick="go(${cur+1})">${cur===Q.length-1?"النتيجة":"السؤال التالي"}</button>`;
+  h+=`</div></div>`;
+  $("view").innerHTML=h;
+}
+function pick(i){st[cur].v=String(i);render()}
+function reveal(){const s=st[cur];s.v=$("in").value;s.shown=true;render()}
+function self(ok){const s=st[cur];s.ok=ok;s.done=true;render()}
+function check(){
+  const q=Q[cur],s=st[cur];
+  if(q.t==="out"){s.v=$("in").value;if(!norm(s.v))return $("in").focus();s.ok=norm(s.v)===norm(q.ans)}
+  else{if(s.v==="")return;s.ok=+s.v===q.a}
+  s.done=true;render();
+}
+function summary(){
+  const n=st.filter(x=>x.ok).length,left=st.filter(x=>!x.done).length;
+  $("view").innerHTML=`<div class="card"><p class="big">${n}/${Q.length}</p><p>${left?"لسه فاضل "+left+" سؤال ماتحلش.":(n===Q.length?"ممتاز، كله صح.":"راجع الأسئلة الحمرا من الأرقام فوق وجرب تاني.")}</p><div class="row"><button class="btn" onclick="reset()">ابدأ من جديد</button></div></div>`;
+}
+function reset(){st.forEach(s=>{s.done=false;s.ok=false;s.v="";s.shown=false});cur=0;render()}
+$("theme").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue("--bg").trim()==="#0f1626";r.dataset.theme=d?"light":"dark"};
+render();
+</script>
+</body>
+</html>
